@@ -1,0 +1,48 @@
+-- haskell_logic/Utils.hs
+
+module Utils where
+
+import GameTypes
+import AttackLogic
+import System.Random
+
+-- | Funciones de UTILIDAD PURA
+
+-- | Aplica la gestión de energía a una secuencia antes de la pelea (RF10)
+-- Si no hay energía, el ataque se cambia a CargaEnergia.
+aplicarGestionEnergia :: Nave -> SecuenciaAtaques -> (Nave, SecuenciaAtaques)
+aplicarGestionEnergia nave ataques =
+    let 
+        -- Función auxiliar para procesar un solo ataque
+        processAttack (n, accSeq) ataque =
+            let 
+                (_, cost) = getAttackStats ataque
+                currentEnergy = energia n
+            in 
+                if currentEnergy >= cost
+                then (n { energia = currentEnergy - cost }, accSeq ++ [ataque])
+                else (n { energia = min maxEnergia (currentEnergy - cost + 15) }, accSeq ++ [CargaEnergia])
+                
+        -- foldl recorre la lista y actualiza la Nave
+        (finalNave, finalSeq) = foldl processAttack (nave, []) ataques
+    in 
+        (finalNave, finalSeq)
+
+-- | Funciones de UTILIDAD IO (Aleatoriedad)
+
+-- | Genera una lista de N ataques aleatorios (RF05, RF06)
+generarAtaquesAleatoriosIO :: Int -> IO SecuenciaAtaques
+generarAtaquesAleatoriosIO n = 
+    let 
+        numAtaques = length todosLosAtaques
+        maxIdx = numAtaques - 1
+        
+        -- Obtener n índices aleatorios
+        getRandomIndex = getStdRandom (randomR (0, maxIdx)) :: IO Int
+        
+        -- Mapear índices a ataques
+        ataqueFromIndex i = todosLosAtaques !! i
+        
+    in do
+        indices <- sequence $ replicate n getRandomIndex
+        return $ map ataqueFromIndex indices

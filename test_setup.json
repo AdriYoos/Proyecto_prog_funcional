@@ -1,0 +1,7 @@
+{
+    "current_state": {
+        "naveHumano": {"nombre": "Jugador", "salud": 100.0, "energia": 50.0, "ataquesFijos": []},
+        "naveIA": {"nombre": "IA", "salud": 100.0, "energia": 50.0, "ataquesFijos": []}
+    },
+    "player_choices": ["RayoLaser", "MisilPlasma"]
+}
